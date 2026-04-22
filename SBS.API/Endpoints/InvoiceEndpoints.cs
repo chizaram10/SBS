@@ -20,7 +20,8 @@ public static class InvoiceEndpoints
         group.MapPost("/{id:guid}/pay", async (Guid id, HttpContext ctx, IMediator mediator) =>
         {
             var key = (Guid)ctx.Items[IdempotencyHeader.ItemsKey]!;
-            await mediator.Send(new PayInvoiceCommand(key, id));
+            var path = (string)ctx.Items[IdempotencyHeader.PathItemsKey]!;
+            await mediator.Send(new PayInvoiceCommand(key, path, id));
             return Results.NoContent();
         }).AddEndpointFilter<IdempotencyKeyFilter>()
           .WithMetadata(new RequiresIdempotencyKeyAttribute());

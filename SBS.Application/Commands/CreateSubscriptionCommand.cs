@@ -6,6 +6,7 @@ namespace SBS.Application.Commands;
 
 public record CreateSubscriptionCommand(
     Guid IdempotencyKey,
+    string RequestPath,
     Guid CustomerId,
     PlanName PlanName,
     decimal Price,

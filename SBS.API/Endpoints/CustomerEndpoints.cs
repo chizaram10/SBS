@@ -27,7 +27,8 @@ public static class CustomerEndpoints
         group.MapPost("/", async (CreateCustomerRequest req, HttpContext ctx, IMediator mediator) =>
         {
             var key = (Guid)ctx.Items[IdempotencyHeader.ItemsKey]!;
-            var result = await mediator.Send(new CreateCustomerCommand(key, req.Name, req.Email));
+            var path = (string)ctx.Items[IdempotencyHeader.PathItemsKey]!;
+            var result = await mediator.Send(new CreateCustomerCommand(key, path, req.Name, req.Email));
             return result.IsReplay
                 ? Results.Ok(new { id = result.Value })
                 : Results.Created($"/customers/{result.Value}", new { id = result.Value });

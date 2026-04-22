@@ -16,7 +16,7 @@ public class CreateCustomerHandler(
 {
     public async Task<CommandResult<Guid>> Handle(CreateCustomerCommand cmd, CancellationToken ct)
     {
-        if (await idempotency.ExistsAsync(cmd.IdempotencyKey, ct))
+        if (await idempotency.ExistsAsync(cmd.IdempotencyKey, cmd.RequestPath, ct))
         {
             logger.LogInformation("Idempotent replay for key {Key}", cmd.IdempotencyKey);
             return new CommandResult<Guid>(await idempotency.GetResultAsync<Guid>(cmd.IdempotencyKey, ct), IsReplay: true);
@@ -24,7 +24,7 @@ public class CreateCustomerHandler(
 
         var customer = new Customer(Guid.NewGuid(), cmd.Name, new Email(cmd.Email));
         await customers.AddAsync(customer, ct);
-        await idempotency.StoreAsync(cmd.IdempotencyKey, customer.Id, ct);
+        await idempotency.StoreAsync(cmd.IdempotencyKey, cmd.RequestPath, customer.Id, ct);
         await uow.SaveChangesAsync(ct);
 
         logger.LogInformation("Customer {CustomerId} created", customer.Id);

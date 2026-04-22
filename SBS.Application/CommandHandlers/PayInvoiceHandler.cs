@@ -14,7 +14,7 @@ public class PayInvoiceHandler(
 {
     public async Task Handle(PayInvoiceCommand cmd, CancellationToken ct)
     {
-        if (await idempotency.ExistsAsync(cmd.IdempotencyKey, ct))
+        if (await idempotency.ExistsAsync(cmd.IdempotencyKey, cmd.RequestPath, ct))
         {
             logger.LogInformation("Idempotent replay for key {Key}", cmd.IdempotencyKey);
             return;
@@ -24,7 +24,7 @@ public class PayInvoiceHandler(
             ?? throw new InvalidOperationException($"Invoice {cmd.InvoiceId} not found.");
 
         invoice.Pay(DateTime.UtcNow);
-        await idempotency.StoreAsync<object>(cmd.IdempotencyKey, null!, ct);
+        await idempotency.StoreAsync<object>(cmd.IdempotencyKey, cmd.RequestPath, null!, ct);
         await uow.SaveChangesAsync(ct);
 
         logger.LogInformation("Invoice {InvoiceId} paid", cmd.InvoiceId);

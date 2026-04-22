@@ -18,7 +18,7 @@ public class CreateSubscriptionHandler(
 {
     public async Task<CommandResult<Guid>> Handle(CreateSubscriptionCommand cmd, CancellationToken ct)
     {
-        if (await idempotency.ExistsAsync(cmd.IdempotencyKey, ct))
+        if (await idempotency.ExistsAsync(cmd.IdempotencyKey, cmd.RequestPath, ct))
         {
             logger.LogInformation("Idempotent replay for key {Key}", cmd.IdempotencyKey);
             return new CommandResult<Guid>(await idempotency.GetResultAsync<Guid>(cmd.IdempotencyKey, ct), IsReplay: true);
@@ -31,7 +31,7 @@ public class CreateSubscriptionHandler(
         var subscription = Subscription.Create(Guid.NewGuid(), customer.Id, plan, DateTime.UtcNow);
 
         await subscriptions.AddAsync(subscription, ct);
-        await idempotency.StoreAsync(cmd.IdempotencyKey, subscription.Id, ct);
+        await idempotency.StoreAsync(cmd.IdempotencyKey, cmd.RequestPath, subscription.Id, ct);
         await uow.SaveChangesAsync(ct);
 
         logger.LogInformation("Subscription {SubscriptionId} created for customer {CustomerId} on plan {Plan}",

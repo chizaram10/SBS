@@ -7,6 +7,7 @@ public static class IdempotencyHeader
 {
     public const string HeaderName = "Idempotency-Key";
     public const string ItemsKey = "IdempotencyKey";
+    public const string PathItemsKey = "IdempotencyPath";
 
     public static bool TryRead(HttpContext ctx, out Guid key)
     {
@@ -27,6 +28,7 @@ public class IdempotencyKeyFilter : IEndpointFilter
             return IdempotencyHeader.Missing();
 
         ctx.HttpContext.Items[IdempotencyHeader.ItemsKey] = key;
+        ctx.HttpContext.Items[IdempotencyHeader.PathItemsKey] = ctx.HttpContext.Request.Path.Value;
         return await next(ctx);
     }
 }
