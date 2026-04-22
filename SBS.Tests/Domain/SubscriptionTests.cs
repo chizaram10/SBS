@@ -21,7 +21,7 @@ public class SubscriptionTests
         Assert.Equal(plan, sub.Plan);
         Assert.Equal(SubscriptionStatus.Active, sub.Status);
         Assert.Equal(startDate, sub.StartDate);
-        Assert.Equal(startDate, sub.NextBillingDate);
+        Assert.Equal(startDate.AddMonths(1), sub.NextBillingDate);
         Assert.Null(sub.CancelledAt);
     }
 
@@ -34,12 +34,13 @@ public class SubscriptionTests
 
         var sub = Subscription.Create(Guid.NewGuid(), customerId, plan, startDate);
 
-        Assert.Single(sub.DomainEvents);
+        Assert.Equal(2, sub.DomainEvents.Count);
         var evt = Assert.IsType<SubscriptionActivated>(sub.DomainEvents[0]);
         Assert.Equal(sub.Id, evt.SubscriptionId);
         Assert.Equal(customerId, evt.CustomerId);
         Assert.Equal(plan.Price, evt.Price);
         Assert.Equal(startDate, evt.ActivatedAt);
+        Assert.IsType<InvoiceGenerated>(sub.DomainEvents[1]);
     }
 
     [Fact]
@@ -85,7 +86,7 @@ public class SubscriptionTests
         sub.ClearDomainEvents();
         sub.AdvanceBillingCycle();
 
-        Assert.Equal(new DateTime(2024, 2, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+        Assert.Equal(new DateTime(2024, 3, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
     }
 
     [Fact]
@@ -98,7 +99,7 @@ public class SubscriptionTests
         sub.ClearDomainEvents();
         sub.AdvanceBillingCycle();
 
-        Assert.Equal(new DateTime(2025, 1, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+        Assert.Equal(new DateTime(2026, 1, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
     }
 
     [Fact]
@@ -140,7 +141,7 @@ public class SubscriptionTests
         sub.ClearDomainEvents();
         sub.AdvanceBillingCycle();
 
-        Assert.Equal(new DateTime(2024, 4, 1, 0, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+        Assert.Equal(new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
     }
 
     private static Subscription CreateActiveSubscription() =>

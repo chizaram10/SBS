@@ -25,7 +25,7 @@ public class Subscription : Entity
             Plan = plan,
             Status = SubscriptionStatus.Active,
             StartDate = startDate,
-            NextBillingDate = startDate.AddMonths(plan.Interval == BillingInterval.Monthly ? 1 : 12)
+            NextBillingDate = plan.GetNextBillingDate(startDate)
         };
         sub.RaiseDomainEvent(new SubscriptionActivated(id, customerId, plan.Price, startDate));
         sub.RaiseDomainEvent(new InvoiceGenerated(Guid.NewGuid(), id, customerId, plan.Price, startDate));
@@ -44,9 +44,7 @@ public class Subscription : Entity
     {
         if (Status != SubscriptionStatus.Active)
             throw new InvalidOperationException("Cannot advance billing on inactive subscription.");
-        NextBillingDate = Plan.Interval == BillingInterval.Monthly
-            ? NextBillingDate.AddMonths(1)
-            : NextBillingDate.AddYears(1);
+        NextBillingDate = Plan.GetNextBillingDate(NextBillingDate);
         RaiseDomainEvent(new InvoiceGenerated(Guid.NewGuid(), Id, CustomerId, Plan.Price, NextBillingDate));
     }
 }

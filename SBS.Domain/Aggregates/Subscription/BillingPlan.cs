@@ -18,4 +18,11 @@ public record BillingPlan
         Price = price;
         Interval = interval;
     }
+
+    public DateTime GetNextBillingDate(DateTime from) => Interval switch
+    {
+        BillingInterval.Yearly  => from.AddYears(1),
+        BillingInterval.Monthly => from.AddMonths(1),
+        _                       => from.AddMonths(1)
+    };
 }
