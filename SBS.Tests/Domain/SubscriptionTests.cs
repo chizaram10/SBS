@@ -1,0 +1,150 @@
+using SBS.Domain.Aggregates.Subscription;
+using SBS.Domain.Common;
+using SBS.Domain.Events;
+
+namespace SBS.Tests.Domain;
+
+public class SubscriptionTests
+{
+    [Fact]
+    public void Create_SetsPropertiesCorrectly()
+    {
+        var id = Guid.NewGuid();
+        var customerId = Guid.NewGuid();
+        var plan = new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly);
+        var startDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+
+        var sub = Subscription.Create(id, customerId, plan, startDate);
+
+        Assert.Equal(id, sub.Id);
+        Assert.Equal(customerId, sub.CustomerId);
+        Assert.Equal(plan, sub.Plan);
+        Assert.Equal(SubscriptionStatus.Active, sub.Status);
+        Assert.Equal(startDate, sub.StartDate);
+        Assert.Equal(startDate, sub.NextBillingDate);
+        Assert.Null(sub.CancelledAt);
+    }
+
+    [Fact]
+    public void Create_RaisesSubscriptionActivatedEvent()
+    {
+        var customerId = Guid.NewGuid();
+        var plan = new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly);
+        var startDate = DateTime.UtcNow;
+
+        var sub = Subscription.Create(Guid.NewGuid(), customerId, plan, startDate);
+
+        Assert.Single(sub.DomainEvents);
+        var evt = Assert.IsType<SubscriptionActivated>(sub.DomainEvents[0]);
+        Assert.Equal(sub.Id, evt.SubscriptionId);
+        Assert.Equal(customerId, evt.CustomerId);
+        Assert.Equal(plan.Price, evt.Price);
+        Assert.Equal(startDate, evt.ActivatedAt);
+    }
+
+    [Fact]
+    public void Cancel_SetsStatusAndTimestamp()
+    {
+        var sub = CreateActiveSubscription();
+        var cancelTime = DateTime.UtcNow;
+
+        sub.Cancel(cancelTime);
+
+        Assert.Equal(SubscriptionStatus.Cancelled, sub.Status);
+        Assert.Equal(cancelTime, sub.CancelledAt);
+    }
+
+    [Fact]
+    public void Cancel_AlreadyCancelled_Throws()
+    {
+        var sub = CreateActiveSubscription();
+        sub.Cancel(DateTime.UtcNow);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => sub.Cancel(DateTime.UtcNow));
+        Assert.Contains("already cancelled", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void Cancel_DoesNotRaiseDomainEvent()
+    {
+        var sub = CreateActiveSubscription();
+        sub.ClearDomainEvents();
+
+        sub.Cancel(DateTime.UtcNow);
+
+        Assert.Empty(sub.DomainEvents);
+    }
+
+    [Fact]
+    public void AdvanceBillingCycle_Monthly_AdvancesOneMonth()
+    {
+        var startDate = new DateTime(2024, 1, 15, 10, 0, 0, DateTimeKind.Utc);
+        var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
+            new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly), startDate);
+
+        sub.ClearDomainEvents();
+        sub.AdvanceBillingCycle();
+
+        Assert.Equal(new DateTime(2024, 2, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+    }
+
+    [Fact]
+    public void AdvanceBillingCycle_Yearly_AdvancesOneYear()
+    {
+        var startDate = new DateTime(2024, 1, 15, 10, 0, 0, DateTimeKind.Utc);
+        var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
+            new BillingPlan("Enterprise", Money.Of(299m), BillingInterval.Yearly), startDate);
+
+        sub.ClearDomainEvents();
+        sub.AdvanceBillingCycle();
+
+        Assert.Equal(new DateTime(2025, 1, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+    }
+
+    [Fact]
+    public void AdvanceBillingCycle_RaisesInvoiceGeneratedEvent()
+    {
+        var sub = CreateActiveSubscription();
+        sub.ClearDomainEvents();
+
+        sub.AdvanceBillingCycle();
+
+        Assert.Single(sub.DomainEvents);
+        var evt = Assert.IsType<InvoiceGenerated>(sub.DomainEvents[0]);
+        Assert.Equal(sub.Id, evt.SubscriptionId);
+        Assert.Equal(sub.CustomerId, evt.CustomerId);
+        Assert.Equal(sub.Plan.Price, evt.Amount);
+    }
+
+    [Fact]
+    public void AdvanceBillingCycle_OnCancelledSubscription_Throws()
+    {
+        var sub = CreateActiveSubscription();
+        sub.Cancel(DateTime.UtcNow);
+
+        var ex = Assert.Throws<InvalidOperationException>(() => sub.AdvanceBillingCycle());
+        Assert.Contains("inactive", ex.Message, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
+    public void AdvanceBillingCycle_MultipleTimes_KeepsAdvancing()
+    {
+        var startDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
+        var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
+            new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly), startDate);
+
+        sub.ClearDomainEvents();
+        sub.AdvanceBillingCycle();
+        sub.ClearDomainEvents();
+        sub.AdvanceBillingCycle();
+        sub.ClearDomainEvents();
+        sub.AdvanceBillingCycle();
+
+        Assert.Equal(new DateTime(2024, 4, 1, 0, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+    }
+
+    private static Subscription CreateActiveSubscription() =>
+        Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
+            new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly),
+            DateTime.UtcNow);
+}

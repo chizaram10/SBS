@@ -1,0 +1,6 @@
+@SBS.API_HostAddress = http://localhost:5063
+
+GET {{SBS.API_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

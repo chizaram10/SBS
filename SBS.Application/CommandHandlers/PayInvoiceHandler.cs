@@ -1,0 +1,32 @@
+using MediatR;
+using Microsoft.Extensions.Logging;
+using SBS.Application.Commands;
+using SBS.Domain.Interfaces;
+using SBS.Domain.Repositories;
+
+namespace SBS.Application.CommandHandlers;
+
+public class PayInvoiceHandler(
+    IInvoiceRepository invoices,
+    IIdempotencyService idempotency,
+    IUnitOfWork uow,
+    ILogger<PayInvoiceHandler> logger) : IRequestHandler<PayInvoiceCommand>
+{
+    public async Task Handle(PayInvoiceCommand cmd, CancellationToken ct)
+    {
+        if (await idempotency.ExistsAsync(cmd.IdempotencyKey, ct))
+        {
+            logger.LogInformation("Idempotent replay for key {Key}", cmd.IdempotencyKey);
+            return;
+        }
+
+        var invoice = await invoices.GetByIdAsync(cmd.InvoiceId, ct)
+            ?? throw new InvalidOperationException($"Invoice {cmd.InvoiceId} not found.");
+
+        invoice.Pay(DateTime.UtcNow);
+        await idempotency.StoreAsync<object>(cmd.IdempotencyKey, null!, ct);
+        await uow.SaveChangesAsync(ct);
+
+        logger.LogInformation("Invoice {InvoiceId} paid", cmd.InvoiceId);
+    }
+}
