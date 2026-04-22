@@ -10,6 +10,12 @@ public class SubscriptionRepository(AppDbContext db) : ISubscriptionRepository
     public async Task<Subscription?> GetByIdAsync(Guid id, CancellationToken ct = default) =>
         await db.Subscriptions.FindAsync([id], ct);
 
+    public Task<List<Subscription>> GetAllAsync(CancellationToken ct = default) =>
+        db.Subscriptions.ToListAsync(ct);
+
+    public Task<List<Subscription>> GetByCustomerIdAsync(Guid customerId, CancellationToken ct = default) =>
+        db.Subscriptions.Where(s => s.CustomerId == customerId).ToListAsync(ct);
+
     public Task<List<Subscription>> GetActiveDueAsync(DateTime asOf, CancellationToken ct = default) =>
         db.Subscriptions
             .Where(s => s.Status == SubscriptionStatus.Active && s.NextBillingDate <= asOf)
