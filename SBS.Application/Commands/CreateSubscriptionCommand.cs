@@ -1,5 +1,5 @@
 using MediatR;
-using SBS.Application.Interfaces;
+using SBS.Application.Responses;
 using SBS.Domain.Enums;
 
 namespace SBS.Application.Commands;
@@ -11,4 +11,4 @@ public record CreateSubscriptionCommand(
     PlanName PlanName,
     decimal Price,
     Currency Currency,
-    BillingInterval Interval) : IRequest<CommandResult<Guid>>;
+    BillingInterval Interval) : IRequest<CommandResponse<Guid>>;

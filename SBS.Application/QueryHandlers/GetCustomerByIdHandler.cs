@@ -1,4 +1,5 @@
 using MediatR;
+using SBS.Application.DTOs;
 using SBS.Application.Queries;
 using SBS.Domain.Interfaces.Repositories;
 

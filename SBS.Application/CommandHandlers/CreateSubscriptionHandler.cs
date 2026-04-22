@@ -1,7 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using SBS.Application.Commands;
-using SBS.Application.Interfaces;
+using SBS.Application.Responses;
 using SBS.Domain.Aggregates.Subscription;
 using SBS.Domain.Common;
 using SBS.Domain.Interfaces.Repositories;
@@ -14,14 +14,14 @@ public class CreateSubscriptionHandler(
     ICustomerRepository customers,
     IIdempotencyService idempotency,
     IUnitOfWork uow,
-    ILogger<CreateSubscriptionHandler> logger) : IRequestHandler<CreateSubscriptionCommand, CommandResult<Guid>>
+    ILogger<CreateSubscriptionHandler> logger) : IRequestHandler<CreateSubscriptionCommand, CommandResponse<Guid>>
 {
-    public async Task<CommandResult<Guid>> Handle(CreateSubscriptionCommand cmd, CancellationToken ct)
+    public async Task<CommandResponse<Guid>> Handle(CreateSubscriptionCommand cmd, CancellationToken ct)
     {
         if (await idempotency.ExistsAsync(cmd.IdempotencyKey, cmd.RequestPath, ct))
         {
             logger.LogInformation("Idempotent replay for key {Key}", cmd.IdempotencyKey);
-            return new CommandResult<Guid>(await idempotency.GetResultAsync<Guid>(cmd.IdempotencyKey, ct), IsReplay: true);
+            return new CommandResponse<Guid>(await idempotency.GetResultAsync<Guid>(cmd.IdempotencyKey, ct), IsReplay: true);
         }
 
         var customer = await customers.GetByIdAsync(cmd.CustomerId, ct)
@@ -36,6 +36,6 @@ public class CreateSubscriptionHandler(
 
         logger.LogInformation("Subscription {SubscriptionId} created for customer {CustomerId} on plan {Plan}",
             subscription.Id, customer.Id, cmd.PlanName);
-        return new CommandResult<Guid>(subscription.Id, IsReplay: false);
+        return new CommandResponse<Guid>(subscription.Id, IsReplay: false);
     }
 }
