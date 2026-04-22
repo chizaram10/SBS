@@ -1,4 +1,4 @@
-namespace SBS.Domain.Interfaces;
+namespace SBS.Domain.Interfaces.Repositories;
 
 public interface IUnitOfWork
 {

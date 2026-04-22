@@ -1,5 +1,6 @@
 using SBS.Domain.Aggregates.Subscription;
 using SBS.Domain.Common;
+using SBS.Domain.Enums;
 using SBS.Domain.Events;
 
 namespace SBS.Tests.Domain;
@@ -11,7 +12,7 @@ public class SubscriptionTests
     {
         var id = Guid.NewGuid();
         var customerId = Guid.NewGuid();
-        var plan = new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly);
+        var plan = new BillingPlan(PlanName.Pro, Money.Of(29.99m), BillingInterval.Monthly);
         var startDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
 
         var sub = Subscription.Create(id, customerId, plan, startDate);
@@ -29,7 +30,7 @@ public class SubscriptionTests
     public void Create_RaisesSubscriptionActivatedEvent()
     {
         var customerId = Guid.NewGuid();
-        var plan = new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly);
+        var plan = new BillingPlan(PlanName.Pro, Money.Of(29.99m), BillingInterval.Monthly);
         var startDate = DateTime.UtcNow;
 
         var sub = Subscription.Create(Guid.NewGuid(), customerId, plan, startDate);
@@ -81,7 +82,7 @@ public class SubscriptionTests
     {
         var startDate = new DateTime(2024, 1, 15, 10, 0, 0, DateTimeKind.Utc);
         var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
-            new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly), startDate);
+            new BillingPlan(PlanName.Pro, Money.Of(29.99m), BillingInterval.Monthly), startDate);
 
         sub.ClearDomainEvents();
         sub.AdvanceBillingCycle();
@@ -94,7 +95,7 @@ public class SubscriptionTests
     {
         var startDate = new DateTime(2024, 1, 15, 10, 0, 0, DateTimeKind.Utc);
         var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
-            new BillingPlan("Enterprise", Money.Of(299m), BillingInterval.Yearly), startDate);
+            new BillingPlan(PlanName.Enterprise, Money.Of(299m), BillingInterval.Yearly), startDate);
 
         sub.ClearDomainEvents();
         sub.AdvanceBillingCycle();
@@ -132,7 +133,7 @@ public class SubscriptionTests
     {
         var startDate = new DateTime(2024, 1, 1, 0, 0, 0, DateTimeKind.Utc);
         var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
-            new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly), startDate);
+            new BillingPlan(PlanName.Pro, Money.Of(29.99m), BillingInterval.Monthly), startDate);
 
         sub.ClearDomainEvents();
         sub.AdvanceBillingCycle();
@@ -144,8 +145,44 @@ public class SubscriptionTests
         Assert.Equal(new DateTime(2024, 5, 1, 0, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
     }
 
+    [Fact]
+    public void Create_SetsNextBillingDateToOneMonthAhead()
+    {
+        var startDate = new DateTime(2024, 1, 15, 10, 0, 0, DateTimeKind.Utc);
+        var plan = new BillingPlan(PlanName.Pro, Money.Of(29.99m), BillingInterval.Monthly);
+
+        var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(), plan, startDate);
+
+        Assert.Equal(new DateTime(2024, 2, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+    }
+
+    [Fact]
+    public void Create_Yearly_SetsNextBillingDateToOneYearAhead()
+    {
+        var startDate = new DateTime(2024, 1, 15, 10, 0, 0, DateTimeKind.Utc);
+        var plan = new BillingPlan(PlanName.Enterprise, Money.Of(299m), BillingInterval.Yearly);
+
+        var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(), plan, startDate);
+
+        Assert.Equal(new DateTime(2025, 1, 15, 10, 0, 0, DateTimeKind.Utc), sub.NextBillingDate);
+    }
+
+    [Fact]
+    public void Create_RaisesInvoiceGeneratedEvent()
+    {
+        var startDate = new DateTime(2024, 1, 15, 10, 0, 0, DateTimeKind.Utc);
+        var plan = new BillingPlan(PlanName.Pro, Money.Of(29.99m), BillingInterval.Monthly);
+
+        var sub = Subscription.Create(Guid.NewGuid(), Guid.NewGuid(), plan, startDate);
+
+        var evt = Assert.IsType<InvoiceGenerated>(sub.DomainEvents[1]);
+        Assert.Equal(sub.Id, evt.SubscriptionId);
+        Assert.Equal(plan.Price, evt.Amount);
+        Assert.Equal(startDate, evt.DueDate);
+    }
+
     private static Subscription CreateActiveSubscription() =>
         Subscription.Create(Guid.NewGuid(), Guid.NewGuid(),
-            new BillingPlan("Pro", Money.Of(29.99m), BillingInterval.Monthly),
+            new BillingPlan(PlanName.Pro, Money.Of(29.99m), BillingInterval.Monthly),
             DateTime.UtcNow);
 }

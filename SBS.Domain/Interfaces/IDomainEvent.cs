@@ -1,3 +1,3 @@
-namespace SBS.Domain.Common;
+namespace SBS.Domain.Interfaces;
 
 public interface IDomainEvent { }

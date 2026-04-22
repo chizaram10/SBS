@@ -1,8 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
-using SBS.Domain.Interfaces;
-using SBS.Domain.Repositories;
+using SBS.Domain.Interfaces.Repositories;
 
 namespace SBS.Infrastructure.BackgroundJobs;
 

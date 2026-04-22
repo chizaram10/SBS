@@ -1,13 +1,13 @@
 using MediatR;
 using SBS.Application.Interfaces;
-using SBS.Domain.Aggregates.Subscription;
+using SBS.Domain.Enums;
 
 namespace SBS.Application.Commands;
 
 public record CreateSubscriptionCommand(
     Guid IdempotencyKey,
     Guid CustomerId,
-    string PlanName,
+    PlanName PlanName,
     decimal Price,
-    string Currency,
+    Currency Currency,
     BillingInterval Interval) : IRequest<CommandResult<Guid>>;

@@ -1,4 +1,4 @@
-using SBS.Domain.Aggregates.Subscription;
+using SBS.Domain.Enums;
 
 namespace SBS.API.Models;
 
@@ -6,7 +6,7 @@ public record CreateCustomerRequest(string Name, string Email);
 
 public record CreateSubscriptionRequest(
     Guid CustomerId,
-    string PlanName,
+    PlanName PlanName,
     decimal Price,
-    string Currency,
+    Currency Currency,
     BillingInterval Interval);

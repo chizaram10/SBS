@@ -12,7 +12,7 @@ public class InvoiceTests
         var id = Guid.NewGuid();
         var subscriptionId = Guid.NewGuid();
         var customerId = Guid.NewGuid();
-        var amount = Money.Of(29.99m, "USD");
+        var amount = Money.Of(29.99m, SBS.Domain.Enums.Currency.USD);
         var dueDate = new DateTime(2024, 2, 1, 0, 0, 0, DateTimeKind.Utc);
 
         var invoice = Invoice.Create(id, subscriptionId, customerId, amount, dueDate);

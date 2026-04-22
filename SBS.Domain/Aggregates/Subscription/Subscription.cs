@@ -1,4 +1,5 @@
 using SBS.Domain.Common;
+using SBS.Domain.Enums;
 using SBS.Domain.Events;
 
 namespace SBS.Domain.Aggregates.Subscription;

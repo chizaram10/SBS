@@ -3,8 +3,7 @@ using Microsoft.Extensions.Logging;
 using SBS.Domain.Aggregates.Invoice;
 using SBS.Domain.Common;
 using SBS.Domain.Events;
-using SBS.Domain.Interfaces;
-using SBS.Domain.Repositories;
+using SBS.Domain.Interfaces.Repositories;
 
 namespace SBS.Application.EventHandlers;
 

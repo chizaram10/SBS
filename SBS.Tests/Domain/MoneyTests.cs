@@ -1,4 +1,5 @@
 using SBS.Domain.Common;
+using SBS.Domain.Enums;
 
 namespace SBS.Tests.Domain;
 
@@ -27,7 +28,7 @@ public class MoneyTests
     public void Of_DefaultCurrency_IsUSD()
     {
         var money = Money.Of(10);
-        Assert.Equal("USD", money.Currency);
+        Assert.Equal(Currency.USD, money.Currency);
     }
 
     [Fact]
@@ -35,29 +36,29 @@ public class MoneyTests
     {
         var money = Money.Zero();
         Assert.Equal(0, money.Amount);
-        Assert.Equal("USD", money.Currency);
+        Assert.Equal(Currency.USD, money.Currency);
     }
 
     [Fact]
     public void Zero_WithCurrency_UsesGivenCurrency()
     {
-        var money = Money.Zero("EUR");
-        Assert.Equal("EUR", money.Currency);
+        var money = Money.Zero(Currency.EUR);
+        Assert.Equal(Currency.EUR, money.Currency);
     }
 
     [Fact]
     public void Add_SameCurrency_ReturnsSummedAmount()
     {
-        var result = Money.Of(10.50m, "USD").Add(Money.Of(4.50m, "USD"));
+        var result = Money.Of(10.50m, Currency.USD).Add(Money.Of(4.50m, Currency.USD));
         Assert.Equal(15m, result.Amount);
-        Assert.Equal("USD", result.Currency);
+        Assert.Equal(Currency.USD, result.Currency);
     }
 
     [Fact]
     public void Add_DifferentCurrency_Throws()
     {
         var ex = Assert.Throws<InvalidOperationException>(() =>
-            Money.Of(10, "USD").Add(Money.Of(5, "EUR")));
+            Money.Of(10, Currency.USD).Add(Money.Of(5, Currency.EUR)));
         Assert.Contains("currency", ex.Message, StringComparison.OrdinalIgnoreCase);
     }
 
@@ -71,18 +72,18 @@ public class MoneyTests
     [Fact]
     public void Equality_SameAmountAndCurrency_AreEqual()
     {
-        Assert.Equal(Money.Of(10, "USD"), Money.Of(10, "USD"));
+        Assert.Equal(Money.Of(10, Currency.USD), Money.Of(10, Currency.USD));
     }
 
     [Fact]
     public void Equality_DifferentAmount_AreNotEqual()
     {
-        Assert.NotEqual(Money.Of(10, "USD"), Money.Of(20, "USD"));
+        Assert.NotEqual(Money.Of(10, Currency.USD), Money.Of(20, Currency.USD));
     }
 
     [Fact]
     public void Equality_DifferentCurrency_AreNotEqual()
     {
-        Assert.NotEqual(Money.Of(10, "USD"), Money.Of(10, "EUR"));
+        Assert.NotEqual(Money.Of(10, Currency.USD), Money.Of(10, Currency.EUR));
     }
 }

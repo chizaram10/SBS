@@ -1,6 +1,6 @@
 using MediatR;
 using SBS.Application.Queries;
-using SBS.Domain.Repositories;
+using SBS.Domain.Interfaces.Repositories;
 
 namespace SBS.Application.QueryHandlers;
 

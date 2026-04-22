@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
-using SBS.Domain.Interfaces;
-using SBS.Domain.Repositories;
+using SBS.Domain.Interfaces.Repositories;
+using SBS.Domain.Interfaces.Services;
 using SBS.Infrastructure.BackgroundJobs;
 using SBS.Infrastructure.Idempotency;
 using SBS.Infrastructure.Persistence;

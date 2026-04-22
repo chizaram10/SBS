@@ -1,8 +1,7 @@
 using MediatR;
 using Microsoft.Extensions.Logging;
 using SBS.Application.Commands;
-using SBS.Domain.Interfaces;
-using SBS.Domain.Repositories;
+using SBS.Domain.Interfaces.Repositories;
 
 namespace SBS.Application.CommandHandlers;
 

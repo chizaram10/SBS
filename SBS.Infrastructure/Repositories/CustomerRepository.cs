@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using SBS.Domain.Aggregates.Customer;
-using SBS.Domain.Repositories;
+using SBS.Domain.Interfaces.Repositories;
 using SBS.Infrastructure.Persistence;
 
 namespace SBS.Infrastructure.Repositories;

@@ -1,6 +1,6 @@
 using MediatR;
 using SBS.Application.Queries;
-using SBS.Domain.Repositories;
+using SBS.Domain.Interfaces.Repositories;
 
 namespace SBS.Application.QueryHandlers;
 
@@ -11,7 +11,7 @@ public class GetSubscriptionByIdHandler(ISubscriptionRepository subscriptions)
     {
         var s = await subscriptions.GetByIdAsync(query.SubscriptionId, ct);
         return s is null ? null : new SubscriptionDto(
-            s.Id, s.CustomerId, s.Plan.Name, s.Plan.Price.Amount, s.Plan.Price.Currency,
+            s.Id, s.CustomerId, s.Plan.Name.ToString(), s.Plan.Price.Amount, s.Plan.Price.Currency.ToString(),
             s.Plan.Interval.ToString(), s.Status.ToString(), s.StartDate, s.NextBillingDate, s.CancelledAt);
     }
 }

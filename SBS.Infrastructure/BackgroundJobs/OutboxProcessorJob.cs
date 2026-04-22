@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
 using SBS.Domain.Common;
+using SBS.Domain.Interfaces;
 using SBS.Infrastructure.Persistence;
 using System.Text.Json;
 

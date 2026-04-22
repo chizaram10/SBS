@@ -3,6 +3,7 @@ using SBS.API.Filters;
 using SBS.Application;
 using SBS.Infrastructure;
 using SBS.Infrastructure.Logging;
+using System.Text.Json.Serialization;
 
 namespace SBS.API;
 
@@ -15,7 +16,14 @@ public class Program
 
         builder.Services.AddEndpointsApiExplorer();
         builder.Services.AddSwaggerGen(c =>
-            c.OperationFilter<IdempotencyHeaderOperationFilter>());
+        {
+            c.OperationFilter<IdempotencyHeaderOperationFilter>();
+            c.UseInlineDefinitionsForEnums();
+        });
+        builder.Services.ConfigureHttpJsonOptions(o =>
+            o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+        builder.Services.Configure<Microsoft.AspNetCore.Mvc.JsonOptions>(o =>
+            o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
         builder.Services.AddApplication();
         builder.Services.AddInfrastructure();
 

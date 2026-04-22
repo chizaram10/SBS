@@ -1,10 +1,11 @@
 using SBS.Domain.Common;
+using SBS.Domain.Enums;
 
 namespace SBS.Domain.Aggregates.Subscription;
 
 public record BillingPlan
 {
-    public string Name { get; init; } = default!;
+    public PlanName Name { get; init; }
     public Money Price { get; init; } = default!;
     public BillingInterval Interval { get; init; }
 
@@ -12,7 +13,7 @@ public record BillingPlan
     private BillingPlan() { }
 #pragma warning restore CS8618
 
-    public BillingPlan(string name, Money price, BillingInterval interval)
+    public BillingPlan(PlanName name, Money price, BillingInterval interval)
     {
         Name = name;
         Price = price;

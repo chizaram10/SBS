@@ -1,6 +1,6 @@
 using Microsoft.Extensions.Logging;
 using SBS.Domain.Common;
-using SBS.Domain.Interfaces;
+using SBS.Domain.Interfaces.Repositories;
 using SBS.Domain.Outbox;
 using SBS.Infrastructure.Persistence;
 using System.Text.Json;

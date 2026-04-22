@@ -1,6 +1,6 @@
 using SBS.Domain.Aggregates.Subscription;
 
-namespace SBS.Domain.Repositories;
+namespace SBS.Domain.Interfaces.Repositories;
 
 public interface ISubscriptionRepository : IRepository<Subscription>
 {

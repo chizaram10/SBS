@@ -1,3 +1,5 @@
+using SBS.Domain.Interfaces;
+
 namespace SBS.Domain.Common;
 
 public abstract class Entity

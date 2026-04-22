@@ -1,6 +1,6 @@
 using SBS.Domain.Aggregates.Invoice;
 
-namespace SBS.Domain.Repositories;
+namespace SBS.Domain.Interfaces.Repositories;
 
 public interface IInvoiceRepository : IRepository<Invoice>
 {

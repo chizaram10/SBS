@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using SBS.Domain.Aggregates.Subscription;
-using SBS.Domain.Repositories;
+using SBS.Domain.Enums;
+using SBS.Domain.Interfaces.Repositories;
 using SBS.Infrastructure.Persistence;
 
 namespace SBS.Infrastructure.Repositories;

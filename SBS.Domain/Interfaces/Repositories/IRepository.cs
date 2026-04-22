@@ -1,6 +1,6 @@
 using SBS.Domain.Common;
 
-namespace SBS.Domain.Repositories;
+namespace SBS.Domain.Interfaces.Repositories;
 
 public interface IRepository<T> where T : Entity
 {

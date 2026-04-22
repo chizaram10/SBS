@@ -1,5 +1,5 @@
 using MediatR;
-using SBS.Domain.Common;
+using SBS.Domain.Interfaces;
 
 namespace SBS.Domain.Common;
 

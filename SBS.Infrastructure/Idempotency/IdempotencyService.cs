@@ -1,5 +1,5 @@
 using Microsoft.EntityFrameworkCore;
-using SBS.Domain.Interfaces;
+using SBS.Domain.Interfaces.Services;
 using SBS.Infrastructure.Persistence;
 using System.Text.Json;
 
